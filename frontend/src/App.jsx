@@ -3,6 +3,8 @@ import Navbar from './components/Navbar';
 import Home from './pages/Home';
 import ForRent from './pages/ForRent';
 import ForSale from './pages/ForSale';
+import About from './pages/About';
+import Contact from './pages/Contact';
 
 function App() {
   return (
@@ -12,6 +14,8 @@ function App() {
         <Route path="/" element={<Home />} />
         <Route path="/for-rent" element={<ForRent />} />
         <Route path="/for-sale" element={<ForSale />} />
+        <Route path="/about" element={<About />} />
+        <Route path="/contact" element={<Contact />} />
       </Routes>
     </Router>
   );

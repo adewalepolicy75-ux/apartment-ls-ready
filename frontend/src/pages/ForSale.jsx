@@ -8,9 +8,9 @@ function ForSale() {
       location: "Manhattan, NY",
       price: { studio: 850000, oneBed: 950000, twoBed: 1200000 },
       images: [
-        "/images/forSale1.png",
-        "/images/forSale2.png",
-        "/images/forSale3.png",
+        "/images/apartment1.jpeg",
+        "/images/apartment2.jpeg",
+        "/images/apartment3.jpeg",
       ],
       phone: "(551) 213-2901",
       amenities: [
@@ -26,9 +26,9 @@ function ForSale() {
       location: "Miami, FL",
       price: { studio: 650000, oneBed: 750000, twoBed: 980000 },
       images: [
-        "/images/forSale1.png",
-        "/images/forSale2.png",
-        "/images/forSale3.png",
+        "/images/apartment1.jpeg",
+        "/images/apartment2.jpeg",
+        "/images/apartment3.jpeg",
       ],
       phone: "(551) 213-2902",
       amenities: [
@@ -44,9 +44,9 @@ function ForSale() {
       location: "Chicago, IL",
       price: { studio: 450000, oneBed: 550000, twoBed: 720000 },
       images: [
-        "/images/forSale1.png",
-        "/images/forSale2.png",
-        "/images/forSale3.png",
+        "/images/homeBackground.jpeg",
+        "/images/homeBackground2.jpeg",
+        "/images/homeBackground3.jpeg",
       ],
       phone: "(551) 213-2903",
       amenities: [
@@ -62,9 +62,9 @@ function ForSale() {
       location: "Austin, TX",
       price: { studio: 380000, oneBed: 480000, twoBed: 620000 },
       images: [
-        "/images/forSale1.png",
-        "/images/forSale2.png",
-        "/images/forSale3.png",
+        "/images/LagRoomView1.jpg",
+        "/images/LagRoomView2.jpg",
+        "/images/LagRoomView3.jpg",
       ],
       phone: "(551) 213-2904",
       amenities: ["Backyard", "Garage", "Fireplace", "School district"],
