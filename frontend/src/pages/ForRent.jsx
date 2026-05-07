@@ -50,7 +50,7 @@ function ForRent() {
   ];
 
   return (
-    <div className="pt-20 bg-gray-100 min-h-screen">
+    <div className="pt-16 bg-gray-100 min-h-screen">
       <div className="container mx-auto px-4 py-8">
         <h1 className="text-3xl font-bold mb-8">Properties for Rent</h1>
         <div className="max-w-4xl mx-auto space-y-8">

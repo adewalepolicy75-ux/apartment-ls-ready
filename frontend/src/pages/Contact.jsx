@@ -20,7 +20,7 @@ function Contact() {
   };
 
   return (
-    <div className="pt-20">
+    <div className="pt-16">
       {/* Hero Section */}
       <div
         className="relative text-white py-16 bg-cover bg-center"
