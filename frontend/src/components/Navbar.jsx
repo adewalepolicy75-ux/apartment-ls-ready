@@ -1,209 +1,232 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
-import { Menu, X, User, LogOut } from 'lucide-react';
+import { Menu, X, UserRound, LogOut, Phone, Mail } from 'lucide-react';
+import Logo from './Logo';
+import { company, navLinks } from '../data/site';
+import { clearSession, getUser, subscribe } from '../lib/auth';
 
 function Navbar() {
   const location = useLocation();
   const navigate = useNavigate();
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
-  const [user, setUser] = useState(null);
+  const user = useSyncExternalStore(subscribe, getUser);
 
-  const isActive = (path) => {
-    return location.pathname === path;
-  };
-
-  const toggleMenu = () => {
-    setIsOpen(!isOpen);
-  };
+  // The hero is a dark photo, so the bar starts transparent only on Home.
+  const overHero = location.pathname === '/' && !scrolled;
+  const isActive = (path) => location.pathname === path;
 
   useEffect(() => {
-    const handleScroll = () => {
-      if (window.scrollY > 50) {
-        setScrolled(true);
-      } else {
-        setScrolled(false);
-      }
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  // Re-check login state every time the route changes
+  // Stop the page scrolling behind the open mobile drawer.
   useEffect(() => {
-    const storedUser = localStorage.getItem('user');
-    setUser(storedUser ? JSON.parse(storedUser) : null);
-  }, [location.pathname]);
+    document.body.style.overflow = isOpen ? 'hidden' : '';
+    return () => {
+      document.body.style.overflow = '';
+    };
+  }, [isOpen]);
 
   const handleLogout = () => {
-    localStorage.removeItem('token');
-    localStorage.removeItem('user');
-    setUser(null);
+    clearSession();
     setIsOpen(false);
     navigate('/');
   };
 
-  const navLinks = [
-    { path: '/', label: 'Home' },
-    { path: '/for-rent', label: 'Rent' },
-    { path: '/for-sale', label: 'Buy' },
-    { path: '/about', label: 'About Us' },
-    { path: '/contact', label: 'Contact' }
-  ];
+  const firstName = user?.fullName?.trim().split(' ')[0] ?? 'Account';
 
   return (
-    <nav
-      className={`fixed w-full top-0 z-50 transition-all duration-300 ${
-        scrolled
-          ? "bg-white/95 backdrop-blur-md shadow-lg py-2"
-          : "bg-white/80 backdrop-blur-sm py-3"
-      }`}
-    >
-      <div className="container mx-auto px-4">
-        <div className="flex justify-between items-center">
-          {/* Logo */}
-          <Link
-            to="/"
-            className="text-2xl font-bold bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent"
-          >
-            ADRON HOMES
-          </Link>
+    <header className="fixed inset-x-0 top-0 z-50">
+      {/* Utility bar — hidden on mobile and once you start scrolling. */}
+      <div
+        className={`hidden overflow-hidden bg-ink-950 text-white/70 transition-all duration-300 lg:block ${
+          scrolled ? 'max-h-0 opacity-0' : 'max-h-12 opacity-100'
+        }`}
+      >
+        <div className="shell flex h-10 items-center justify-between text-xs">
+          <p className="flex items-center gap-2">
+            <span className="h-1.5 w-1.5 rounded-full bg-brand-400" aria-hidden="true" />
+            {company.address.serving}
+          </p>
+          <div className="flex items-center gap-6">
+            <a href={company.phoneHref} className="flex items-center gap-1.5 transition hover:text-white">
+              <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+              {company.phone}
+            </a>
+            <a href={company.emailHref} className="flex items-center gap-1.5 transition hover:text-white">
+              <Mail className="h-3.5 w-3.5" aria-hidden="true" />
+              {company.email}
+            </a>
+          </div>
+        </div>
+      </div>
 
-          {/* Desktop Menu */}
-          <div className="hidden lg:flex items-center space-x-1">
+      <nav
+        className={`transition-all duration-300 ${
+          overHero ? 'bg-transparent py-4' : 'border-b border-ink-100 bg-white/90 py-3 shadow-sm backdrop-blur-md'
+        }`}
+        aria-label="Main"
+      >
+        <div className="shell flex items-center justify-between gap-4">
+          <Logo light={overHero} />
+          {/* Desktop links */}
+          <div className="hidden items-center gap-1 lg:flex">
             {navLinks.map((link) => (
               <Link
                 key={link.path}
                 to={link.path}
-                className={`px-4 py-2 rounded-lg transition-all duration-300 ${
-                  isActive(link.path)
-                    ? "bg-orange-500 text-white shadow-md"
-                    : "text-gray-700 hover:text-orange-600 hover:bg-orange-50"
+                aria-current={isActive(link.path) ? 'page' : undefined}
+                className={`relative rounded-lg px-4 py-2 font-display text-sm font-semibold transition-colors duration-200 ${
+                  overHero
+                    ? isActive(link.path)
+                      ? 'text-white'
+                      : 'text-white/75 hover:text-white'
+                    : isActive(link.path)
+                      ? 'text-brand-600'
+                      : 'text-ink-600 hover:text-brand-600'
+                }`}
+              >
+                {link.label}
+                <span
+                  className={`absolute inset-x-4 -bottom-0.5 h-0.5 rounded-full bg-brand-500 transition-transform duration-300 ${
+                    isActive(link.path) ? 'scale-x-100' : 'scale-x-0'
+                  }`}
+                  aria-hidden="true"
+                />
+              </Link>
+            ))}
+          </div>
+
+          {/* Desktop auth */}
+          <div className="hidden items-center gap-3 lg:flex">
+            {user ? (
+              <>
+                <span
+                  className={`flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${
+                    overHero ? 'bg-white/15 text-white backdrop-blur' : 'bg-ink-50 text-ink-700'
+                  }`}
+                >
+                  <UserRound className="h-4 w-4 text-brand-500" aria-hidden="true" />
+                  {firstName}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className={`flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    overHero ? 'text-white/75 hover:text-white' : 'text-ink-500 hover:text-brand-600'
+                  }`}
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Log out
+                </button>
+              </>
+            ) : (
+              <>
+                <Link
+                  to="/login"
+                  className={`rounded-full px-4 py-2 font-display text-sm font-semibold transition ${
+                    overHero ? 'text-white/85 hover:text-white' : 'text-ink-600 hover:text-brand-600'
+                  }`}
+                >
+                  Sign in
+                </Link>
+                <Link to="/signup" className="btn-primary !px-6 !py-2.5">
+                  Get started
+                </Link>
+              </>
+            )}
+          </div>
+
+          {/* Mobile toggle */}
+          <button
+            type="button"
+            onClick={() => setIsOpen((o) => !o)}
+            aria-expanded={isOpen}
+            aria-label={isOpen ? 'Close menu' : 'Open menu'}
+            className={`grid h-11 w-11 place-items-center rounded-xl transition lg:hidden ${
+              overHero ? 'bg-white/15 text-white backdrop-blur' : 'bg-ink-50 text-ink-800'
+            }`}
+          >
+            {isOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </nav>
+
+      {/* Mobile drawer — top-full anchors it to the header's real height,
+          which changes as the utility bar collapses on scroll. */}
+      <div
+        className={`absolute inset-x-0 top-full h-screen lg:hidden ${isOpen ? '' : 'pointer-events-none'}`}
+        aria-hidden={!isOpen}
+      >
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Close menu"
+          onClick={() => setIsOpen(false)}
+          className={`absolute inset-0 bg-ink-950/40 transition-opacity duration-300 ${
+            isOpen ? 'opacity-100' : 'opacity-0'
+          }`}
+        />
+
+        <div
+          className={`absolute inset-x-0 top-0 origin-top border-b border-ink-100 bg-white p-5 shadow-lift transition-all duration-300 ${
+            isOpen ? 'translate-y-0 opacity-100' : '-translate-y-4 opacity-0'
+          }`}
+        >
+          <nav className="flex flex-col gap-1" aria-label="Mobile">
+            {navLinks.map((link) => (
+              <Link
+                key={link.path}
+                to={link.path}
+                onClick={() => setIsOpen(false)}
+                aria-current={isActive(link.path) ? 'page' : undefined}
+                className={`rounded-xl px-4 py-3 font-display text-base font-semibold transition ${
+                  isActive(link.path) ? 'bg-brand-50 text-brand-700' : 'text-ink-700 hover:bg-ink-50'
                 }`}
               >
                 {link.label}
               </Link>
             ))}
+          </nav>
 
+          <div className="mt-4 border-t border-ink-100 pt-4">
             {user ? (
-              <div className="flex items-center gap-3 ml-4">
-                <div className="flex items-center gap-2 px-3 py-2 bg-orange-50 rounded-lg">
-                  <User className="w-4 h-4 text-orange-600" />
-                  <span className="text-gray-700 font-medium text-sm">
-                    {user.fullName?.split(' ')[0]}
-                  </span>
-                </div>
-                <button
-                  onClick={handleLogout}
-                  className="flex items-center gap-1 px-4 py-2 rounded-lg text-gray-700 hover:text-red-600 hover:bg-red-50 transition-all duration-300"
-                >
-                  <LogOut className="w-4 h-4" />
-                  Logout
+              <div className="space-y-3">
+                <p className="flex items-center gap-2 rounded-xl bg-ink-50 px-4 py-3 text-sm font-semibold text-ink-700">
+                  <UserRound className="h-4 w-4 text-brand-500" aria-hidden="true" />
+                  {user.fullName}
+                </p>
+                <button type="button" onClick={handleLogout} className="btn-outline w-full !text-red-600">
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  Log out
                 </button>
               </div>
             ) : (
-              <div className="flex items-center gap-2 ml-4">
-                <Link to="/login">
-                  <button
-                    className={`px-5 py-2 rounded-lg transition-all duration-300 ${
-                      isActive("/login")
-                        ? "bg-orange-500 text-white shadow-md"
-                        : "text-gray-700 hover:text-orange-600"
-                    }`}
-                  >
-                    Login
-                  </button>
+              <div className="grid grid-cols-2 gap-3">
+                <Link to="/login" onClick={() => setIsOpen(false)} className="btn-outline w-full">
+                  Sign in
                 </Link>
-                <Link to="/signup">
-                  <button
-                    className={`px-5 py-2 rounded-lg transition-all duration-300 ${
-                      isActive("/signup")
-                        ? "bg-orange-500 text-white shadow-md"
-                        : "text-gray-700 hover:text-orange-600"
-                    }`}
-                  >
-                    Sign-up
-                  </button>
+                <Link to="/signup" onClick={() => setIsOpen(false)} className="btn-primary w-full">
+                  Get started
                 </Link>
               </div>
             )}
-          </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            onClick={toggleMenu}
-            className="lg:hidden text-gray-700 focus:outline-none bg-gray-100 p-2 rounded-lg hover:bg-orange-100 transition"
-          >
-            {isOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
-          </button>
-        </div>
-
-        {/* Mobile Dropdown Menu */}
-        <div
-          className={`lg:hidden transition-all duration-300 overflow-hidden ${
-            isOpen ? "max-h-96 opacity-100 mt-4" : "max-h-0 opacity-0"
-          }`}
-        >
-          <div className="border-t border-gray-200 pt-4 pb-2">
-            <div className="flex flex-col space-y-2">
-              {navLinks.map((link) => (
-                <Link
-                  key={link.path}
-                  to={link.path}
-                  onClick={() => setIsOpen(false)}
-                  className={`px-4 py-2 rounded-lg transition-all duration-300 ${
-                    isActive(link.path)
-                      ? "bg-orange-500 text-white"
-                      : "text-gray-700 hover:bg-orange-50 hover:text-orange-600"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              ))}
-
-              {user ? (
-                <div className="pt-3 mt-2 border-t border-gray-200">
-                  <div className="flex items-center gap-2 px-4 py-2 mb-2 bg-orange-50 rounded-lg">
-                    <User className="w-4 h-4 text-orange-600" />
-                    <span className="text-gray-700 font-medium text-sm">
-                      {user.fullName}
-                    </span>
-                  </div>
-                  <button
-                    onClick={handleLogout}
-                    className="w-full flex items-center justify-center gap-2 px-4 py-2 rounded-lg text-red-600 border border-red-200 hover:bg-red-50 transition"
-                  >
-                    <LogOut className="w-4 h-4" />
-                    Logout
-                  </button>
-                </div>
-              ) : (
-                <div className="flex gap-3 pt-3 mt-2 border-t border-gray-200">
-                  <Link
-                    to="/login"
-                    onClick={() => setIsOpen(false)}
-                    className={`flex-1 text-center px-4 py-2 rounded-lg transition-all ${
-                      isActive("/login")
-                        ? "bg-orange-500 text-white"
-                        : "text-gray-700 border border-gray-300 hover:border-orange-500 hover:text-orange-600"
-                    }`}
-                  >
-                    Login
-                  </Link>
-                  <Link
-                    to="/signup"
-                    onClick={() => setIsOpen(false)}
-                    className="flex-1 text-center bg-gradient-to-r from-orange-500 to-orange-600 text-white py-2 rounded-lg hover:from-orange-600 hover:to-orange-700"
-                  >
-                    Sign up
-                  </Link>
-                </div>
-              )}
-            </div>
+            <a
+              href={company.phoneHref}
+              className="mt-4 flex items-center justify-center gap-2 text-sm font-semibold text-ink-500"
+            >
+              <Phone className="h-4 w-4 text-brand-500" aria-hidden="true" />
+              {company.phone}
+            </a>
           </div>
         </div>
       </div>
-    </nav>
+    </header>
   );
 }
 

@@ -1,193 +1,248 @@
 import { useState } from 'react';
-import { Phone, Mail, MapPin, Clock, Send, MessageSquare, User, Mail as MailIcon } from 'lucide-react';
+import { Phone, Mail, MapPin, Send, CircleCheck, MessageCircle, Clock, LoaderCircle, TriangleAlert } from 'lucide-react';
+import Reveal from '../components/Reveal';
+import { company, founder } from '../data/site';
+
+const SUBJECTS = [
+  'Book an inspection',
+  'Ask about payment plans',
+  'Rent a property',
+  'Partnership or referral',
+  'Something else',
+];
+
+const EMPTY_FORM = { name: '', email: '', phone: '', subject: SUBJECTS[0], message: '' };
 
 function Contact() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    subject: '',
-    message: ''
-  });
+  const [form, setForm] = useState(EMPTY_FORM);
+  const [status, setStatus] = useState('idle'); // idle | sending | sent | error
+  const [error, setError] = useState('');
 
-  const handleSubmit = (e) => {
+  const handleChange = (e) => setForm({ ...form, [e.target.name]: e.target.value });
+
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    alert('Thank you for your message! We will get back to you soon.');
-    setFormData({ name: '', email: '', subject: '', message: '' });
+    setStatus('sending');
+    setError('');
+
+    try {
+      const res = await fetch(`${import.meta.env.VITE_API_URL}/api/enquiries`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(form),
+      });
+
+      const data = await res.json();
+
+      if (res.ok && data.success) {
+        setStatus('sent');
+        setForm(EMPTY_FORM);
+      } else {
+        setStatus('error');
+        setError(data.error || 'Could not send your message. Please try again.');
+      }
+    } catch {
+      setStatus('error');
+      setError(`Could not reach the server. Please call us on ${company.phone} instead.`);
+    }
   };
 
-  const handleChange = (e) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+  const CONTACT_CARDS = [
+    { icon: Phone, title: `Speak to ${founder.name}`, lines: [company.phone], note: 'Mon – Sat, 8am – 6pm', href: company.phoneHref },
+    { icon: MessageCircle, title: 'WhatsApp', lines: [company.whatsapp], note: 'Fastest reply, usually minutes', href: company.whatsappHref },
+    { icon: Mail, title: 'Email us', lines: [company.email], note: 'We reply within one business day', href: company.emailHref },
+  ];
 
   return (
-    <div className="pt-16">
-      {/* Hero Section */}
-      <div
-        className="relative text-white py-16 bg-cover bg-center"
-        style={{
-          backgroundImage: `url('/images/homeBackground3.jpeg')`,
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        <div className="container mx-auto px-4 text-center">
-          <h1 className="text-4xl font-bold mb-4">Contact Us</h1>
-          <p className="text-xl max-w-2xl mx-auto">
-            We'd love to hear from you. Get in touch with our team.
+    <div className="bg-white">
+      {/* Header */}
+      <section className="relative overflow-hidden bg-ink-950 pb-20 pt-40">
+        <img src="/images/homeBackground.jpeg" alt="" className="absolute inset-0 h-full w-full object-cover opacity-25" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/85 to-ink-950/60" aria-hidden="true" />
+
+        <div className="shell relative z-10">
+          <span className="eyebrow text-brand-300">
+            <span className="h-px w-6 bg-current" aria-hidden="true" />
+            Contact
+          </span>
+          <h1 className="mt-4 max-w-3xl font-display text-4xl font-extrabold leading-tight text-white sm:text-5xl">
+            Let's find the right property for you
+          </h1>
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-white/70">
+            Tell us your budget and preferred location and {founder.name} will come back
+            with a shortlist — usually the same day.
           </p>
         </div>
-      </div>
+      </section>
 
-      {/* Contact Section */}
-      <div className="container mx-auto px-4 py-16">
-        <div className="max-w-6xl mx-auto">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-            {/* Contact Info Cards */}
-            <div className="bg-orange-50 rounded-xl p-6 text-center hover:shadow-lg transition">
-              <Phone className="w-10 h-10 text-orange-600 mx-auto mb-3" />
-              <h3 className="font-bold text-lg mb-2">Phone</h3>
-              <p className="text-gray-600">(551) 213-2900</p>
-              <p className="text-gray-500 text-sm">Mon-Fri, 9am - 6pm</p>
-            </div>
+      {/* Contact channels */}
+      <section className="py-20">
+        <div className="shell grid gap-6 md:grid-cols-3">
+          {CONTACT_CARDS.map((card, i) => (
+            <Reveal key={card.title} delay={i * 90}>
+              <a
+                href={card.href}
+                target={card.href.startsWith('http') ? '_blank' : undefined}
+                rel={card.href.startsWith('http') ? 'noreferrer' : undefined}
+                className="card block h-full p-8 hover:-translate-y-1.5 hover:shadow-lift"
+              >
+                <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                  <card.icon className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <h2 className="mt-6 font-display text-lg font-bold text-ink-900">{card.title}</h2>
+                {card.lines.map((line) => (
+                  <p key={line} className="mt-1 break-all font-medium text-ink-700">{line}</p>
+                ))}
+                <p className="mt-3 text-sm text-ink-400">{card.note}</p>
+              </a>
+            </Reveal>
+          ))}
+        </div>
+      </section>
 
-            <div className="bg-orange-50 rounded-xl p-6 text-center hover:shadow-lg transition">
-              <Mail className="w-10 h-10 text-orange-600 mx-auto mb-3" />
-              <h3 className="font-bold text-lg mb-2">Email</h3>
-              <p className="text-gray-600">info@apartmentfinder.com</p>
-              <p className="text-gray-600">support@apartmentfinder.com</p>
-            </div>
+      {/* Form + details */}
+      <section className="pb-24">
+        <div className="shell grid gap-10 lg:grid-cols-[1.2fr_1fr]">
+          {/* Enquiry form */}
+          <div className="card p-8 sm:p-10">
+            <h2 className="font-display text-2xl font-bold text-ink-900">Send us a message</h2>
+            <p className="mt-2 text-ink-500">All fields marked with * are required.</p>
 
-            <div className="bg-orange-50 rounded-xl p-6 text-center hover:shadow-lg transition">
-              <MapPin className="w-10 h-10 text-orange-600 mx-auto mb-3" />
-              <h3 className="font-bold text-lg mb-2">Office</h3>
-              <p className="text-gray-600">123 Real Estate Ave</p>
-              <p className="text-gray-600">New York, NY 10001</p>
-            </div>
-          </div>
+            {status === 'sent' && (
+              <div
+                role="status"
+                className="mt-6 flex items-start gap-3 rounded-2xl border border-forest-200 bg-forest-50 p-4 text-sm text-forest-800"
+              >
+                <CircleCheck className="mt-0.5 h-5 w-5 shrink-0 text-forest-600" aria-hidden="true" />
+                <span>
+                  Thanks — your message is with our team. Expect a call or email within one
+                  business day.
+                </span>
+              </div>
+            )}
 
-          {/* Contact Form and Map */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
-            {/* Contact Form */}
-            <div className="bg-white rounded-xl shadow-lg p-8">
-              <h2 className="text-2xl font-bold text-gray-800 mb-6">
-                Send us a Message
-              </h2>
-              <form onSubmit={handleSubmit}>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-                  <div>
-                    <label className="block text-gray-700 font-semibold mb-2">
-                      Your Name
-                    </label>
-                    <div className="relative">
-                      <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                      <input
-                        type="text"
-                        name="name"
-                        value={formData.name}
-                        onChange={handleChange}
-                        required
-                        className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                        placeholder="John Doe"
-                      />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="block text-gray-700 font-semibold mb-2">
-                      Email Address
-                    </label>
-                    <div className="relative">
-                      <MailIcon className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
-                      <input
-                        type="email"
-                        name="email"
-                        value={formData.email}
-                        onChange={handleChange}
-                        required
-                        className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                        placeholder="john@example.com"
-                      />
-                    </div>
-                  </div>
-                </div>
+            {status === 'error' && (
+              <div
+                role="alert"
+                className="mt-6 flex items-start gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-700"
+              >
+                <TriangleAlert className="mt-0.5 h-5 w-5 shrink-0 text-red-600" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
+            )}
 
-                <div className="mb-4">
-                  <label className="block text-gray-700 font-semibold mb-2">
-                    Subject
+            <form onSubmit={handleSubmit} className="mt-7 space-y-5">
+              <div className="grid gap-5 sm:grid-cols-2">
+                <div>
+                  <label htmlFor="name" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                    Full name *
                   </label>
                   <input
-                    type="text"
-                    name="subject"
-                    value={formData.subject}
-                    onChange={handleChange}
-                    required
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                    placeholder="How can we help you?"
+                    id="name" name="name" type="text" required
+                    value={form.name} onChange={handleChange} placeholder="Adaeze Okonkwo"
+                    className="w-full rounded-xl border border-ink-200 px-4 py-3 text-sm transition focus:border-brand-500 focus:outline-none"
                   />
                 </div>
-
-                <div className="mb-6">
-                  <label className="block text-gray-700 font-semibold mb-2">
-                    Message
+                <div>
+                  <label htmlFor="phone" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                    Phone number *
                   </label>
-                  <textarea
-                    name="message"
-                    value={formData.message}
-                    onChange={handleChange}
-                    required
-                    rows="5"
-                    className="w-full px-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500 resize-none"
-                    placeholder="Write your message here..."
-                  ></textarea>
+                  <input
+                    id="phone" name="phone" type="tel" required
+                    value={form.phone} onChange={handleChange} placeholder="0802 000 0000"
+                    className="w-full rounded-xl border border-ink-200 px-4 py-3 text-sm transition focus:border-brand-500 focus:outline-none"
+                  />
                 </div>
+              </div>
 
-                <button
-                  type="submit"
-                  className="w-full bg-orange-600 text-white py-3 rounded-lg hover:bg-orange-700 transition flex items-center justify-center gap-2"
+              <div>
+                <label htmlFor="email" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                  Email address *
+                </label>
+                <input
+                  id="email" name="email" type="email" required
+                  value={form.email} onChange={handleChange} placeholder="you@example.com"
+                  className="w-full rounded-xl border border-ink-200 px-4 py-3 text-sm transition focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <label htmlFor="subject" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                  What is this about?
+                </label>
+                <select
+                  id="subject" name="subject" value={form.subject} onChange={handleChange}
+                  className="w-full rounded-xl border border-ink-200 bg-white px-4 py-3 text-sm transition focus:border-brand-500 focus:outline-none"
                 >
-                  <Send className="w-5 h-5" /> Send Message
-                </button>
-              </form>
+                  {SUBJECTS.map((s) => <option key={s}>{s}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label htmlFor="message" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                  Message *
+                </label>
+                <textarea
+                  id="message" name="message" rows="5" required
+                  value={form.message} onChange={handleChange}
+                  placeholder="Tell us your budget, preferred location and when you'd like to inspect."
+                  className="w-full resize-none rounded-xl border border-ink-200 px-4 py-3 text-sm transition focus:border-brand-500 focus:outline-none"
+                />
+              </div>
+
+              <button type="submit" disabled={status === 'sending'} className="btn-primary w-full disabled:opacity-60">
+                {status === 'sending' ? (
+                  <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                ) : (
+                  <Send className="h-4 w-4" aria-hidden="true" />
+                )}
+                {status === 'sending' ? 'Sending…' : 'Send message'}
+              </button>
+            </form>
+          </div>
+
+          {/* Office details */}
+          <div className="space-y-6">
+            <div className="card p-8">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-brand-50 text-brand-600">
+                <MapPin className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="mt-6 font-display text-lg font-bold text-ink-900">Where we work</h2>
+              <p className="mt-3 leading-relaxed text-ink-500">
+                {company.address.serving}. Inspections are arranged at the site itself —
+                call or message and we'll agree a time that suits you.
+              </p>
             </div>
 
-            {/* Office Hours & Map Placeholder */}
-            <div>
-              <div className="bg-gray-100 rounded-xl p-8 mb-6">
-                <h3 className="text-xl font-bold text-gray-800 mb-4">
-                  Office Hours
-                </h3>
-                <div className="space-y-3">
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Monday - Friday</span>
-                    <span className="font-semibold">9:00 AM - 6:00 PM</span>
+            <div className="card p-8">
+              <span className="grid h-12 w-12 place-items-center rounded-xl bg-forest-50 text-forest-600">
+                <Clock className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h2 className="mt-6 font-display text-lg font-bold text-ink-900">Office hours</h2>
+              <dl className="mt-4 space-y-3 text-sm">
+                {company.hours.map((slot) => (
+                  <div key={slot.day} className="flex items-center justify-between gap-4 border-b border-ink-100 pb-3 last:border-0 last:pb-0">
+                    <dt className="text-ink-500">{slot.day}</dt>
+                    <dd className={`font-semibold ${slot.closed ? 'text-brand-600' : 'text-ink-900'}`}>
+                      {slot.time}
+                    </dd>
                   </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Saturday</span>
-                    <span className="font-semibold">10:00 AM - 4:00 PM</span>
-                  </div>
-                  <div className="flex justify-between items-center">
-                    <span className="text-gray-600">Sunday</span>
-                    <span className="font-semibold text-orange-600">
-                      Closed
-                    </span>
-                  </div>
-                </div>
-              </div>
+                ))}
+              </dl>
+            </div>
 
-              <div className="bg-gray-100 rounded-xl p-8">
-                <h3 className="text-xl font-bold text-gray-800 mb-4">
-                  Our Location
-                </h3>
-                <div className="bg-gray-300 h-48 rounded-lg flex items-center justify-center text-gray-500">
-                  Map View - 123 Real Estate Ave, NY
-                </div>
-                <p className="text-sm text-gray-500 mt-4 text-center">
-                  Visit our office for a personal consultation
-                </p>
-              </div>
+            <div className="overflow-hidden rounded-2xl border border-ink-100 shadow-card">
+              <iframe
+                title={`Area ${company.name} serves`}
+                src="https://www.google.com/maps?q=Lagos,+Nigeria&z=10&output=embed"
+                loading="lazy"
+                referrerPolicy="no-referrer-when-downgrade"
+                className="h-64 w-full border-0"
+              />
             </div>
           </div>
         </div>
-      </div>
+      </section>
     </div>
   );
 }

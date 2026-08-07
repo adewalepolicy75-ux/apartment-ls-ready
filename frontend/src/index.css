@@ -1,67 +1,97 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
-.mt-screen { margin-top: 100vh; }
-/* Glassmorphism Effects */
-.glass {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.37);
-}
 
-.glass-card {
-  background: rgba(255, 255, 255, 0.25);
-  backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
-  transition: all 0.3s ease;
-}
-
-.glass-card:hover {
-  background: rgba(255, 255, 255, 0.35);
-  transform: translateY(-5px);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
-}
-
-.glass-button {
-  background: rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(8px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  transition: all 0.3s ease;
-}
-
-.glass-button:hover {
-  background: rgba(255, 255, 255, 0.35);
-  transform: scale(1.02);
-  border: 1px solid rgba(255, 255, 255, 0.5);
-}
-
-/* Shiny border animation */
-@keyframes shine {
-  0% {
-    background-position: -200% center;
+@layer base {
+  html {
+    scroll-behavior: smooth;
   }
-  100% {
-    background-position: 200% center;
+
+  body {
+    @apply bg-white font-sans text-ink-700 antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    @apply font-display text-ink-900;
+    text-wrap: balance;
+  }
+
+  /* Visible keyboard focus everywhere, without the permanent outline on clicks. */
+  :focus-visible {
+    @apply outline-none ring-2 ring-brand-500 ring-offset-2;
   }
 }
 
-.shiny-border {
-  background: linear-gradient(
-    90deg,
-    transparent,
-    rgba(255, 255, 255, 0.8),
-    transparent
-  );
-  background-size: 200% 100%;
-  animation: shine 3s infinite;
+@layer components {
+  /* Consistent page gutter + max width. Used by every section. */
+  .shell {
+    @apply mx-auto w-full max-w-7xl px-5 sm:px-8;
+  }
+
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5
+           font-display text-sm font-semibold tracking-wide transition-all duration-300;
+  }
+
+  .btn-primary {
+    @apply btn bg-brand-500 text-white shadow-glow hover:-translate-y-0.5 hover:bg-brand-600;
+  }
+
+  .btn-dark {
+    @apply btn bg-ink-900 text-white hover:-translate-y-0.5 hover:bg-ink-800;
+  }
+
+  .btn-outline {
+    @apply btn border border-ink-200 bg-white text-ink-900 hover:border-brand-500 hover:text-brand-600;
+  }
+
+  .btn-ghost-light {
+    @apply btn border border-white/40 text-white backdrop-blur-sm hover:bg-white hover:text-ink-900;
+  }
+
+  /* Small uppercase label that sits above every section heading. */
+  .eyebrow {
+    @apply inline-flex items-center gap-2 font-display text-xs font-semibold
+           uppercase tracking-[0.18em] text-brand-600;
+  }
+
+  .section-title {
+    @apply font-display text-3xl font-bold leading-tight text-ink-900 sm:text-4xl;
+  }
+
+  .card {
+    @apply rounded-2xl border border-ink-100 bg-white shadow-card transition-all duration-300;
+  }
 }
 
-/* Frosted glass effect */
-.frosted-glass {
-  background: rgba(255, 255, 255, 0.15);
-  backdrop-filter: blur(15px);
-  border: 1px solid rgba(255, 255, 255, 0.2);
-  border-radius: 20px;
+@layer utilities {
+  /* Fades a hero image into the section below it. */
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+    mask-image: linear-gradient(to bottom, black 72%, transparent 100%);
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+  }
+}
+
+/* Respect users who ask for less motion. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

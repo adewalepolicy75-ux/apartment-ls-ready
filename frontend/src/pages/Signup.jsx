@@ -1,6 +1,14 @@
 import { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
-import { Mail, Lock, Eye, EyeOff, User, Phone } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, UserRound, Phone, LoaderCircle, Check } from 'lucide-react';
+import Logo from '../components/Logo';
+import { saveSession } from '../lib/auth';
+
+const PERKS = [
+  'Save properties and compare them later',
+  'Track your payment plan from any device',
+  'Get new estate launches before they list',
+];
 
 function Signup() {
   const navigate = useNavigate();
@@ -27,13 +35,12 @@ function Signup() {
       const data = await res.json();
 
       if (data.success) {
-        localStorage.setItem('token', data.token);
-        localStorage.setItem('user', JSON.stringify(data.user));
+        saveSession(data.token, data.user);
         navigate('/');
       } else {
         setError(data.error || 'Something went wrong. Please try again.');
       }
-    } catch (err) {
+    } catch {
       setError('Could not connect to the server. Please try again.');
     } finally {
       setLoading(false);
@@ -41,99 +48,129 @@ function Signup() {
   };
 
   return (
-    <div className="pt-16 min-h-screen bg-gray-50 flex items-center justify-center py-12">
-      <div className="max-w-md w-full mx-4">
-        <div className="bg-white rounded-xl shadow-lg p-8">
-          <h2 className="text-3xl font-bold text-center text-gray-800 mb-2">Create Account</h2>
-          <p className="text-center text-gray-500 mb-8">Join us to find your dream home</p>
+    <div className="grid min-h-screen lg:grid-cols-2">
+      {/* Image side */}
+      <div className="relative hidden lg:block">
+        <img src="/images/d.jpeg" alt="" className="absolute inset-0 h-full w-full object-cover" />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink-950 via-ink-950/70 to-ink-950/30" aria-hidden="true" />
+
+        <div className="relative flex h-full flex-col justify-between p-12">
+          <Logo light />
+          <div>
+            <p className="max-w-md font-display text-3xl font-bold leading-tight text-white">
+              One account, from first enquiry to final allocation.
+            </p>
+            <ul className="mt-8 space-y-3">
+              {PERKS.map((perk) => (
+                <li key={perk} className="flex items-start gap-3 text-white/75">
+                  <span className="mt-0.5 grid h-5 w-5 shrink-0 place-items-center rounded-full bg-brand-500">
+                    <Check className="h-3 w-3 text-white" aria-hidden="true" />
+                  </span>
+                  {perk}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      {/* Form side */}
+      <div className="flex items-center justify-center px-5 py-28 sm:px-10">
+        <div className="w-full max-w-md">
+          <div className="lg:hidden">
+            <Logo />
+          </div>
+
+          <h1 className="mt-8 font-display text-3xl font-extrabold text-ink-900 lg:mt-0">
+            Create your account
+          </h1>
+          <p className="mt-2 text-ink-500">It takes less than a minute.</p>
 
           {error && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 rounded-lg text-red-600 text-sm text-center">
+            <div role="alert" className="mt-6 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-700">
               {error}
             </div>
           )}
 
-          <form onSubmit={handleSubmit}>
-            <div className="mb-4">
-              <label className="block text-gray-700 font-semibold mb-2">Full Name</label>
+          <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+            <div>
+              <label htmlFor="fullName" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                Full name
+              </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <UserRound className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
                 <input
-                  type="text"
-                  value={fullName}
-                  onChange={(e) => setFullName(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                  placeholder="John Doe"
-                  required
+                  id="fullName" type="text" required autoComplete="name"
+                  value={fullName} onChange={(e) => setFullName(e.target.value)}
+                  placeholder="Adaeze Okonkwo"
+                  className="w-full rounded-xl border border-ink-200 py-3.5 pl-12 pr-4 text-sm transition focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mb-4">
-              <label className="block text-gray-700 font-semibold mb-2">Email Address</label>
+            <div>
+              <label htmlFor="email" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                Email address
+              </label>
               <div className="relative">
-                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Mail className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
                 <input
-                  type="email"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
+                  id="email" type="email" required autoComplete="email"
+                  value={email} onChange={(e) => setEmail(e.target.value)}
                   placeholder="you@example.com"
-                  required
+                  className="w-full rounded-xl border border-ink-200 py-3.5 pl-12 pr-4 text-sm transition focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mb-4">
-              <label className="block text-gray-700 font-semibold mb-2">Phone Number</label>
+            <div>
+              <label htmlFor="phone" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                Phone number
+              </label>
               <div className="relative">
-                <Phone className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Phone className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
                 <input
-                  type="tel"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  className="w-full pl-10 pr-4 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                  placeholder="+1 234 567 8900"
-                  required
+                  id="phone" type="tel" required autoComplete="tel"
+                  value={phone} onChange={(e) => setPhone(e.target.value)}
+                  placeholder="0802 000 0000"
+                  className="w-full rounded-xl border border-ink-200 py-3.5 pl-12 pr-4 text-sm transition focus:border-brand-500 focus:outline-none"
                 />
               </div>
             </div>
 
-            <div className="mb-6">
-              <label className="block text-gray-700 font-semibold mb-2">Password</label>
+            <div>
+              <label htmlFor="password" className="mb-2 block font-display text-sm font-semibold text-ink-800">
+                Password
+              </label>
               <div className="relative">
-                <Lock className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 w-5 h-5" />
+                <Lock className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-400" aria-hidden="true" />
                 <input
+                  id="password" required minLength={6} autoComplete="new-password"
                   type={showPassword ? 'text' : 'password'}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  className="w-full pl-10 pr-12 py-3 border border-gray-200 rounded-lg focus:outline-none focus:border-orange-500"
-                  placeholder="Create a password"
-                  required
-                  minLength={6}
+                  value={password} onChange={(e) => setPassword(e.target.value)}
+                  placeholder="At least 6 characters"
+                  className="w-full rounded-xl border border-ink-200 py-3.5 pl-12 pr-12 text-sm transition focus:border-brand-500 focus:outline-none"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 transform -translate-y-1/2"
+                  onClick={() => setShowPassword((s) => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-ink-400 transition hover:text-ink-700"
                 >
-                  {showPassword ? <EyeOff className="w-5 h-5 text-gray-400" /> : <Eye className="w-5 h-5 text-gray-400" />}
+                  {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
             </div>
 
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-gradient-to-r from-orange-500 to-orange-600 text-white py-3 rounded-lg font-semibold hover:from-orange-600 hover:to-orange-700 transition disabled:opacity-50"
-            >
-              {loading ? 'Creating account...' : 'Create Account'}
+            <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-60">
+              {loading && <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />}
+              {loading ? 'Creating account…' : 'Create account'}
             </button>
           </form>
 
-          <p className="text-center text-gray-600 mt-6">
+          <p className="mt-8 text-center text-sm text-ink-500">
             Already have an account?{' '}
-            <Link to="/login" className="text-orange-600 font-semibold">
+            <Link to="/login" className="font-semibold text-brand-600 hover:underline">
               Sign in
             </Link>
           </p>
